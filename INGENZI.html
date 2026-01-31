@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ingenzi Ledger</title>
+  <script src="https://unpkg.com/lucide@latest"></script>
+<script>
+  function unlockApp() {
+    document.getElementById('authGate').classList.remove('active');
+  }
+</script>
+  <style>
+    :root {
+      --bg: #0b1f1a;
+      --panel: #0f2a23;
+      --panel-soft: #12342b;
+      --accent: #7ee0b3;
+      --accent-soft: rgba(126,224,179,.15);
+      --text: #e6f5ef;
+      --muted: #9fbdb1;
+      --border: rgba(255,255,255,.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: Inter, system-ui, sans-serif; }
+    body { background: linear-gradient(180deg,#081915,#0b1f1a); color: var(--text); min-height: 100vh; }
+
+    .app {
+      max-width: 1200px;
+      margin: 40px auto;
+      background: var(--panel);
+      border-radius: 20px;
+      padding: 22px 26px 28px;
+      box-shadow: 0 40px 120px rgba(0,0,0,.45);
+    }
+
+    /* Header */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 22px;
+    }
+
+    .title { font-weight: 700; font-size: 1.15rem; }
+
+    .lang {
+      display: flex; gap: 6px;
+      background: var(--panel-soft);
+      padding: 4px;
+      border-radius: 999px;
+    }
+    .lang button {
+      background: none; border: none; color: var(--muted);
+      padding: 6px 14px; border-radius: 999px; cursor: pointer;
+      font-weight: 600; font-size: .75rem;
+    }
+    .lang button.active { background: var(--accent-soft); color: var(--accent); }
+
+    .signup {
+      background: linear-gradient(180deg,#12342b,#0f2a23);
+      border: 1px solid var(--border);
+      color: var(--accent);
+      padding: 7px 16px;
+      border-radius: 999px;
+      font-size: .75rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .signup:hover { background: var(--accent-soft); }
+
+    .time { color: var(--muted); font-size: .75rem; }
+
+    /* Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 18px;
+    }
+
+    .card {
+      background: linear-gradient(180deg,#0f2a23,#0c241e);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+    }
+
+    /* Score */
+    .score {
+      display: flex; flex-direction: column; align-items: center; gap: 14px;
+    }
+
+    .ring {
+      width: 150px; height: 150px; border-radius: 50%;
+      background:
+        radial-gradient(closest-side,#0f2a23 79%,transparent 80%),
+        conic-gradient(var(--accent) 0%, rgba(255,255,255,.08) 0);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.8rem; font-weight: 700;
+    }
+
+    .bankable { color: var(--accent); font-weight: 700; font-size: .8rem; }
+
+    /* Mini charts */
+    .mini { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 18px; }
+    .mini h4 { font-size: .65rem; color: var(--muted); margin-bottom: 6px; }
+    .bar {
+      height: 60px; display: flex; align-items: flex-end; gap: 6px;
+    }
+    .bar span {
+      flex: 1; background: var(--accent-soft); border-radius: 4px;
+    }
+
+    /* Table */
+    table { width: 100%; border-collapse: collapse; font-size: .78rem; }
+    th, td { padding: 10px 8px; }
+    th { color: var(--muted); font-weight: 600; text-align: left; }
+    tr + tr td { border-top: 1px solid var(--border); }
+
+    .right { text-align: right; }
+
+    /* Bottom charts */
+    .bottom {
+      margin-top: 18px;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 18px;
+    }
+
+    .line {
+      height: 120px;
+      background: linear-gradient(180deg, rgba(126,224,179,.25), transparent);
+      border-radius: 12px;
+      position: relative;
+    }
+    .line::after {
+      content: "";
+      position: absolute; inset: 0;
+      background: linear-gradient(90deg,transparent 0 10%,rgba(255,255,255,.08) 10% 11%);
+      opacity: .4;
+    }
+  
+
+    /* Signup Modal */
+    .overlay {
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,.6);
+      display: none; align-items: center; justify-content: center;
+      z-index: 50;
+    }
+    .overlay.active { display: flex; }
+
+    .modal {
+      width: 360px;
+      background: linear-gradient(180deg,#0f2a23,#0c241e);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 22px;
+      box-shadow: 0 30px 80px rgba(0,0,0,.5);
+    }
+
+    .modal h2 {
+      font-size: 1rem; margin-bottom: 6px;
+    }
+    .modal p {
+      font-size: .75rem; color: var(--muted); margin-bottom: 16px;
+    }
+
+    .modal label {
+      font-size: .65rem; color: var(--muted); margin-bottom: 4px; display: block;
+    }
+    .modal input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--panel-soft);
+      color: var(--text);
+      font-size: .75rem;
+      margin-bottom: 12px;
+    }
+
+    .modal .actions {
+      display: flex; justify-content: space-between; align-items: center; margin-top: 10px;
+    }
+
+    .modal .actions button {
+      padding: 8px 18px; font-size: .7rem;
+    }
+
+    .close {
+      background: none; border: none; color: var(--muted);
+      cursor: pointer; font-size: .7rem;
+    }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <header>
+    <div class="title">Ingenzi Ledger</div>
+    <div style="display:flex;align-items:center;gap:10px">
+      <div class="lang">
+        <button>KIN</button>
+        <button class="active">ENG</button>
+      </div>
+      
+    </div>
+    <div class="time">Wednesday, January 28, 2026 &nbsp; 6:44 PM CAT</div>
+  </header>
+
+  <div class="grid">
+    <!-- LEFT COLUMN -->
+    <div class="card">
+      <div class="score">
+        <div class="ring">0%</div>
+        <div class="bankable">NOT BANKABLE</div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px">
+        <div class="card" style="padding:14px">
+          <h4 style="font-size:.65rem;color:var(--muted);margin-bottom:6px">INCOME TREND</h4>
+          <div class="line" style="height:70px"></div>
+        </div>
+        <div class="card" style="padding:14px">
+          <h4 style="font-size:.65rem;color:var(--muted);margin-bottom:6px">EXPENSES TREND</h4>
+          <div class="line" style="height:70px;opacity:.6"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT COLUMN (MAIN CONTENT) -->
+    <div class="card">
+      <h3 style="font-size:.85rem;margin-bottom:10px">Daily Sales</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Product</th>
+            <th class="right">Quantity</th>
+            <th class="right">Cost</th>
+            <th class="right">Unit</th>
+            <th class="right">Amount</th>
+          </tr>
+        </thead>
+        <tbody>
+          <!-- rows will be added by the user -->
+        </tbody>
+      </table>
+
+      <!-- ADD RECORD BUTTON -->
+      <div style="display:flex;justify-content:flex-end;margin:14px 0">
+        <button class="signup" style="padding:8px 18px;font-size:.7rem">+ Add Record</button>
+      </div>
+
+      <!-- BOTTOM CHARTS -->
+      <div class="bottom">
+        <div class="card" style="padding:14px">
+          <h4 style="font-size:.65rem;color:var(--muted);margin-bottom:6px">MONTHLY SALES TRENDS</h4>
+          <div class="bar">
+            <span style="height:30%"></span>
+            <span style="height:55%"></span>
+            <span style="height:80%"></span>
+            <span style="height:60%"></span>
+            <span style="height:70%"></span>
+          </div>
+        </div>
+
+        <div class="card" style="padding:14px">
+          <h4 style="font-size:.65rem;color:var(--muted);margin-bottom:6px">PROFIT OVER TIME</h4>
+          <div class="line"></div>
+    </div>
+  </div>
+</div>
+
+<!-- AUTH GATE -->
+<div class="overlay active" id="authGate">
+  <div class="modal">
+    <h2>Welcome to INGENZI</h2>
+    <p>Please sign in to access your ledger</p>
+
+    <label>Full name</label>
+    <input type="text" />
+
+    <label>Business</label>
+    <input type="text" placeholder="*********" />
+
+    <label>Email</label>
+    <input type="email" placeholder="you@email.com" />
+
+    <label>Password</label>
+    <input type="password" placeholder="*********" />
+
+    <div class="actions">
+      <span style="font-size:.65rem;color:var(--muted)">No account yet?</span>
+      <button class="signup" onclick="unlockApp()">Sign in</button>
+    </div>
+  </div>
+</div>
+  </div>
+</div>
+
+<script>
+  lucide.createIcons();
+</script>
+</body>
+</html>
